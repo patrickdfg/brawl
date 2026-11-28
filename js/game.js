@@ -1364,8 +1364,7 @@
 
     document.getElementById('btn-copy-invite').addEventListener('click', () => {
       const url = `${location.origin}${location.pathname}?room=${window.NetManager.roomCode}`;
-      navigator.clipboard?.writeText(url).then(() => alert('초대 링크가 복사되었습니다!
-' + url))
+      navigator.clipboard?.writeText(url).then(() => alert('초대 링크가 복사되었습니다!\n' + url))
         .catch(() => prompt('아래 초대 링크를 복사해 친구에게 보내세요:', url));
     });
 
