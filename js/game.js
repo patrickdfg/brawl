@@ -105,7 +105,7 @@
     keys: {},
     mouse: { x: 0, y: 0, down: false },
     joyLeft: { active: false, dx: 0, dy: 0 },
-    joyRight: { active: false, dx: 0, dy: 0, fired: false },
+    joyRight: { active: false, dx: 0, dy: 0, fired: false, fireAim: 0 },
     guestUltQueue: false,
 
     initCanvas() {
@@ -137,7 +137,7 @@
       this.canvas.addEventListener('mousedown', (e) => {
         if (!this.running) return;
         window.SoundEngine.ensure();
-        if (e.button === 0) this.mouse.down = true;
+        if (e.button === 0) { this.mouse.x = e.clientX; this.mouse.y = e.clientY; this.mouse.down = true; }
         if (e.button === 2) this.triggerLocalUlt();
       });
       window.addEventListener('mouseup', (e) => {
@@ -181,6 +181,7 @@
           for (const t of e.changedTouches) {
             if (t.identifier === touchId) {
               if (isFire && Math.hypot(stateObj.dx, stateObj.dy) > 0.25) {
+                stateObj.fireAim = Math.atan2(stateObj.dy, stateObj.dx);
                 stateObj.fired = true;
               }
               stateObj.active = false;
@@ -433,10 +434,10 @@
         if (Math.hypot(this.joyRight.dx, this.joyRight.dy) > 0.15) {
           aim = Math.atan2(this.joyRight.dy, this.joyRight.dx);
         }
-        if (this.joyRight.fired) { fire = true; this.joyRight.fired = false; }
+        if (this.joyRight.fired) { aim = this.joyRight.fireAim; fire = true; this.joyRight.fired = false; }
       } else if (me) {
-        const camX = me.x - this.canvas.width / 2;
-        const camY = me.y - this.canvas.height / 2;
+        const camX = Math.max(0, Math.min(WORLD_W - this.canvas.width, me.x - this.canvas.width / 2));
+        const camY = Math.max(0, Math.min(WORLD_H - this.canvas.height, me.y - this.canvas.height / 2));
         aim = Math.atan2((this.mouse.y + camY) - me.y, (this.mouse.x + camX) - me.x);
         if (this.mouse.down) fire = true;
       }
@@ -951,10 +952,10 @@
         const hiddenInBush = this.inBush(f.x, f.y) && f.team !== me.team && Math.hypot(f.x - me.x, f.y - me.y) > 140;
         if (hiddenInBush) continue;
 
-        const bounce = f.moving ? Math.abs(Math.sin(f.walkPhase || 0)) * 6.5 : Math.sin(f.walkPhase || 0) * 1.6;
-        const tilt = f.moving ? Math.sin(f.walkPhase || 0) * 0.085 : 0;
-        const stretchX = 1 + (f.recoil || 0) * 0.14 - (f.moving ? Math.abs(Math.sin(f.walkPhase || 0)) * 0.05 : 0);
-        const stretchY = 1 - (f.recoil || 0) * 0.10 + (f.moving ? Math.abs(Math.sin(f.walkPhase || 0)) * 0.06 : 0);
+        const bounce = f.moving ? Math.abs(Math.sin(f.walkPhase || 0)) * 1.2 : Math.sin(f.walkPhase || 0) * 0.4;
+        const tilt = f.moving ? Math.sin(f.walkPhase || 0) * 0.035 : 0;
+        const stretchX = 1 + (f.recoil || 0) * 0.14 - (f.moving ? Math.abs(Math.sin(f.walkPhase || 0)) * 0.01 : 0);
+        const stretchY = 1 - (f.recoil || 0) * 0.10 + (f.moving ? Math.abs(Math.sin(f.walkPhase || 0)) * 0.01 : 0);
 
         ctx.save();
         if (this.inBush(f.x, f.y)) ctx.globalAlpha = 0.55;
